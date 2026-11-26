@@ -1,0 +1,29 @@
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="orders">
+  <sql id="columns">id, status</sql>
+  <select id="query" resultType="map">
+    SELECT <include refid="columns"/> FROM orders
+    <where>
+      <if test="status != null"> AND status = #{status,jdbcType=VARCHAR} </if>
+      <choose>
+        <when test="ids.size() > 0">AND id IN <foreach collection="ids" item="id" open="(" close=")" separator=",">#{id}</foreach></when>
+        <otherwise> AND 1 = 0 </otherwise>
+      </choose>
+    </where>
+  </select>
+  <select id="bean" resultType="map">
+    SELECT #{id,jdbcType=INTEGER}
+  </select>
+  <select id="multi" resultType="map">
+    SELECT #{param1.id}, #{0.id}, #{param2}, #{1}
+  </select>
+  <select id="nested" resultType="map">
+    SELECT <if test="user.id == 7">#{user.id,jdbcType=INTEGER}</if>
+  </select>
+  <select id="union" resultType="map">
+    <foreach collection="ids" item="id" separator="UNION ALL">SELECT #{id}</foreach>
+  </select>
+  <update id="trim">
+    UPDATE orders SET <trim suffixOverrides=", ">status=#{status},</trim> WHERE id=#{id}
+  </update>
+</mapper>

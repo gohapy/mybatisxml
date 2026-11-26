@@ -1,0 +1,15 @@
+<mapper namespace="orders">
+  <sql id="columns">id, status</sql>
+
+  <select id="search">
+    SELECT <include refid="columns"/> FROM orders
+    <where>
+      customer_id = #{param1.customer_id}
+      <if test="param2.statuses != null and param2.statuses.size() > 0">
+        AND status IN
+        <foreach collection="param2.statuses" item="status" open="(" separator="," close=")">#{status}</foreach>
+      </if>
+    </where>
+    ORDER BY id
+  </select>
+</mapper>
